@@ -33,7 +33,7 @@ def pec_kategorijas(db: Session, nosaukums: str, limit: int = 50):
     return db.scalars(stmt).unique().all()
 
 
-def pec_darba_devēja(db: Session, reg_nr: str, limit: int = 50):
+def pec_darba_deveja(db: Session, reg_nr: str, limit: int = 50):
     stmt = (select(Vakance).options(joinedload(Vakance.kategorija))
             .where(Vakance.darba_devejs_reg_nr == reg_nr).limit(limit))
     return db.scalars(stmt).unique().all()

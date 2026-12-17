@@ -8,3 +8,4 @@ __pycache__/
 *.docx
 *.pdf
 *.sqlite3
+test_vakances.sqlite3

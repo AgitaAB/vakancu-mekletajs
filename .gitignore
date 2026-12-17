@@ -5,7 +5,6 @@ __pycache__/
 *.db
 *.sqlite
 .pytest_cache/
-# darba uzdevuma dokumenti un lokālie dati
 *.docx
 *.pdf
-data/*.csv
+*.sqlite3

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Vakanču meklētājs{% endblock %}</title>
+<style>
+:root{--c:#1f4e79;--bg:#f5f7fa;--line:#d9dee5}
+*{box-sizing:border-box}
+body{font-family:system-ui,Segoe UI,sans-serif;margin:0;background:var(--bg);color:#1c2733;line-height:1.45}
+header{background:var(--c);color:#fff;padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header .brand{font-size:1.15rem;margin-right:auto}
+main{max-width:960px;margin:0 auto;padding:1rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;margin:.6rem 0}
+.card h3{margin:0 0 .25rem;font-size:1.05rem}.muted{color:#5b6b7b;font-size:.9rem}
+form.filtri{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;align-items:end}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.2rem}
+input,select,textarea{width:100%;padding:.55rem;border:1px solid #b8c1cc;border-radius:6px;font:inherit;background:#fff}
+button,.btn{background:var(--c);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec,button.sec{background:#e4e9ef;color:#1c2733}
+.err{background:#fdecea;border:1px solid #e5a29a;color:#7a1c12;border-radius:6px;padding:.6rem 1rem;margin:.6rem 0}
+.err ul{margin:.2rem 0 0 1.1rem;padding:0}
+.tag{display:inline-block;background:#e4edf6;color:var(--c);border-radius:99px;padding:.05rem .6rem;font-size:.8rem;margin-right:.3rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem}dt{font-weight:600}dd{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Vakanču meklētājs</a>
+  <a href="/">Vakances</a><a href="/saglabatas">Saglabātās</a><a href="/vakance/jauna">+ Jauna vakance</a>
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

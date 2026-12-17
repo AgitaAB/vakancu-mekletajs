@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="filtri card" method="get" action="/">
+  <div><label>Atslēgvārds</label><input name="q" value="{{ q }}" placeholder="piem., skolotājs"></div>
+  <div><label>Vieta</label><input name="vieta" value="{{ vieta }}" placeholder="piem., Rīga"></div>
+  <div><label>Alga no (EUR)</label><input name="alga_no" value="{{ alga_no }}" inputmode="decimal"></div>
+  <div><label>Kategorija</label>
+    <select name="kategorija_id"><option value="">Visas</option>
+    {% for k in kategorijas %}<option value="{{ k.id }}" {{ 'selected' if k.id == kategorija_id }}>{{ k.nosaukums }}</option>{% endfor %}
+    </select></div>
+  <div><button type="submit">Meklēt</button> <a class="btn sec" href="/">Notīrīt</a></div>
+</form>
+<p class="muted">Atrastas {{ total }} vakances{% if total > rows|length %} (rāda pirmās {{ rows|length }}){% endif %}.</p>
+{% for v in rows %}
+<div class="card">
+  <h3><a href="/vakance/{{ v.id }}">{{ v.nosaukums }}</a>{% if v.saglabata %} ★{% endif %}</h3>
+  <span class="tag">{{ v.kategorija.nosaukums }}</span>
+  <div class="muted">{{ v.vieta }}{% if v.alga_no or v.alga_lidz %} · {{ v.alga_no|int if v.alga_no else '?' }}–{{ v.alga_lidz|int if v.alga_lidz else '?' }} EUR{% endif %}</div>
+</div>
+{% else %}
+<div class="card">Nekas nav atrasts. Pamēģini citus kritērijus.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ v.nosaukums }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0">{{ v.nosaukums }}</h2>
+  <span class="tag">{{ v.kategorija.nosaukums }}</span>
+  <dl>
+    <dt>Vieta</dt><dd>{{ v.vieta }}</dd>
+    <dt>Alga (EUR)</dt><dd>{{ v.alga_no|int if v.alga_no else '—' }} – {{ v.alga_lidz|int if v.alga_lidz else '—' }}</dd>
+    <dt>Slodze</dt><dd>{{ v.slodze or '—' }}</dd>
+    <dt>Darba devēja reģ. nr.</dt><dd>{{ v.darba_devejs_reg_nr or '—' }}</dd>
+    <dt>Pieteikties līdz</dt><dd>{{ v.pieteiksanas_termins or '—' }}</dd>
+    <dt>Atjaunots</dt><dd>{{ v.atjaunots or '—' }}</dd>
+    {% if v.saite %}<dt>NVA lapa</dt><dd><a href="{{ v.saite }}" target="_blank" rel="noopener">Atvērt sludinājumu</a></dd>{% endif %}
+  </dl>
+  <p><a class="btn sec" href="/vakance/{{ v.id }}/labot">Labot</a> <a class="btn sec" href="/">← Atpakaļ</a></p>
+</div>
+<div class="card">
+  {% if v.saglabata %}
+  <p><strong>★ Saglabāta.</strong> Piezīme: {{ v.saglabata.piezime or '—' }}</p>
+  <form method="post" action="/vakance/{{ v.id }}/nesaglabat"><button class="sec">Noņemt no saglabātajām</button></form>
+  {% else %}
+  <form method="post" action="/vakance/{{ v.id }}/saglabat">
+    <label>Piezīme (nav obligāta)</label><input name="piezime" maxlength="500">
+    <p><button>★ Saglabāt vakanci</button></p>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

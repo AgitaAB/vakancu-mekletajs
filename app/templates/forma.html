@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Labot vakanci' if v else 'Jauna vakance' }}</h2>
+{% if kl %}<div class="err"><strong>Datus neizdevās saglabāt:</strong><ul>{% for e in kl %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form class="card" method="post" action="{{ '/vakance/%d/labot'|format(v.id) if v else '/vakance/jauna' }}">
+  <p><label>Nosaukums *</label><input name="nosaukums" value="{{ f.get('nosaukums','') }}" maxlength="200"></p>
+  <p><label>Kategorija *</label>
+    <select name="kategorija_id"><option value="">— izvēlies —</option>
+    {% for k in kategorijas %}<option value="{{ k.id }}" {{ 'selected' if f.get('kategorija_id')|string == k.id|string }}>{{ k.nosaukums }}</option>{% endfor %}
+    </select></p>
+  <div class="grid2">
+    <p><label>Alga no (EUR)</label><input name="alga_no" value="{{ f.get('alga_no','') }}" inputmode="decimal"></p>
+    <p><label>Alga līdz (EUR)</label><input name="alga_lidz" value="{{ f.get('alga_lidz','') }}" inputmode="decimal"></p>
+  </div>
+  <p><label>Vieta *</label><input name="vieta" value="{{ f.get('vieta','') }}" maxlength="200"></p>
+  <div class="grid2">
+    <p><label>Slodze</label><input name="slodze" value="{{ f.get('slodze','') }}" placeholder="Viena vesela slodze"></p>
+    <p><label>Pieteikties līdz (GGGG-MM-DD)</label><input name="pieteiksanas_termins" value="{{ f.get('pieteiksanas_termins','') }}" placeholder="2027-01-31"></p>
+  </div>
+  <p><label>Darba devēja reģistrācijas nr.</label><input name="darba_devejs_reg_nr" value="{{ f.get('darba_devejs_reg_nr','') }}" maxlength="20"></p>
+  <button type="submit">Saglabāt</button> <a class="btn sec" href="/">Atcelt</a>
+</form>
+{% endblock %}

@@ -15,12 +15,21 @@ from .models import Saglabata, Vakance
 from .validation import parbaudit_vakanci
 
 BAZE = Path(__file__).parent
+
+
+def ieladet_ja_tuksa():
+    """Pirmajā startā (tukša datubāze) ielādē NVA datus no data/vakances.csv."""
+    with SessionLocal() as db:
+        if db.scalar(select(func.count(Vakance.id))) == 0:
+            from scripts.load_nva import main as ieladet
+            ieladet(str(BAZE.parent / "data" / "vakances.csv"))
 templates = Jinja2Templates(directory=BAZE / "templates")
 
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    ieladet_ja_tuksa()
     async with mcp.session_manager.run():
         yield
 

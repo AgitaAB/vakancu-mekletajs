@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+.pytest_cache/
+# darba uzdevuma dokumenti un lokālie dati
+*.docx
+*.pdf
+data/*.csv

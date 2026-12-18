@@ -23,7 +23,7 @@ Testi: `.venv\Scripts\python -m pytest`
 
 ## MCP rīki (tikai lasa)
 `meklet_vakanci`, `vakances_pec_darba_devēja`, `saglabatas_vakances`.
-Pievienošana Claude: pielāgots savienotājs ar adresi `https://<serviss>.onrender.com/mcp/`.
+Pievienošana Claude: pielāgots savienotājs ar adresi `https://<serviss>.onrender.com/mcp`.
 
 ## Drošība
 Repozitorijā nav paroļu un atslēgu; dati ir publiski atvērtie dati. `.env` ir `.gitignore`.

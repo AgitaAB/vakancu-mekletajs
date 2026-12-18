@@ -35,7 +35,6 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Vakanču meklētājs", lifespan=lifespan)
-app.mount("/mcp", mcp.streamable_http_app())
 
 
 def get_db():
@@ -153,3 +152,21 @@ def saglabatas_lapa(request: Request, db: Session = Depends(get_db)):
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+# MCP serveris atbild tieši gan uz /mcp, gan uz /mcp/ (bez pārsūtīšanas, ko daži klienti neizseko).
+# Jāpievieno pēc visiem pārējiem maršrutiem.
+app.mount("/", mcp.streamable_http_app())
+
+
+class _MCPSlipsvitra:
+    def __init__(self, app):
+        self.inner = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] == "/mcp/":
+            scope = {**scope, "path": "/mcp", "raw_path": b"/mcp"}
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(_MCPSlipsvitra)

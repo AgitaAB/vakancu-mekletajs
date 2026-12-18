@@ -7,7 +7,7 @@ from .db import SessionLocal
 
 mcp = FastMCP(
     "Vakanču meklētājs",
-    streamable_http_path="/",
+    streamable_http_path="/mcp",
     stateless_http=True,
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
 )

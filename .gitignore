@@ -9,3 +9,7 @@ __pycache__/
 *.pdf
 *.sqlite3
 test_vakances.sqlite3
+
+# lokalie faili, kas nav repozitorija dala
+Darba_lapa_T1_T2_T3.md
+*.zip

@@ -62,7 +62,7 @@ Bez `DATABASE_URL` tiek lietots lokāls SQLite. Meklēšana ir reģistrnejutīga
 - **Render Free web service** no `render.yaml`: build `pip install -r requirements.txt`, start
   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 - **Neon Free Postgres**; savienojuma adrese tikai kā vides mainīgais `DATABASE_URL` Render panelī.
-- Pie startā `app/migracija.py` vienreiz pievieno darba devēju tabulu un ārējo atslēgu esošai datubāzei.
+- Startā `app/migracija.py` vienreiz pievieno darba devēju tabulu un ārējo atslēgu esošai datubāzei.
 
 ## 9. Drošība
 Paroļu un atslēgu repozitorijā nav (`.env` ir `.gitignore`, `.env.example` satur vietturi). Dati ir publiski atvērtie dati.

@@ -1,7 +1,7 @@
 # Vakanču meklētājs
 
 Tīmekļa lietotne un MCP serveris, kas strādā ar vieniem un tiem pašiem datiem:
-NVA vakances ([data.gov.lv](https://data.gov.lv/dati/eng/dataset/vakances), CC0).
+NVA vakances ([data.gov.lv](https://data.gov.lv/dati/eng/dataset/vakances), CC0); darba devēju nosaukumi no Uzņēmumu reģistra un publisko personu saraksta (CC0, `scripts/iegut_darba_devejus.py`).
 Cilvēks datus redz lapā, Claude tos nolasa caur MCP (tikai lasīšana).
 
 ## Palaišana lokāli
@@ -22,7 +22,7 @@ Testi: `.venv\Scripts\python -m pytest`
   mostas apmēram minūti.
 
 ## MCP rīki (tikai lasa)
-`meklet_vakanci`, `vakances_pec_darba_devēja`, `saglabatas_vakances`.
+`meklet_vakanci`, `vakances_pec_darba_deveja`, `saglabatas_vakances`.
 Pievienošana Claude: pielāgots savienotājs ar adresi `https://<serviss>.onrender.com/mcp`.
 
 ## Drošība

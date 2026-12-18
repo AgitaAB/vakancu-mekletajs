@@ -7,10 +7,10 @@ Melnraksts. Vietas `[...]` jāaizpilda, kad būs zināmi dati, adreses un rezult
 | Jautājums | Mana atbilde |
 |---|---|
 | Vārds, uzvārds | [Vārds, uzvārds] |
-| Tēma un kam lietotne palīdzēs | 7. Vakanču meklētājs. Palīdz darba meklētājiem ātri atrast atvērtās vakances pēc atslēgvārda, pilsētas un algas, apskatīt vienas vakances detaļas un saglabāt interesējošās. Dati ir NVA atvērtie dati (vai izdomāti, ja formāts nav derīgs). |
-| Divas tabulas un kā tās ir saistītas | `darba_devejs` (id, nosaukums, pilsēta, majaslapa) un `vakance` (id, nosaukums, apraksts, pilsēta, alga_no, alga_lidz, datums, `darba_devejs_id`). Saite viens pret daudziem: viens darba devējs ir daudzās vakancēs (`vakance.darba_devejs_id` → `darba_devejs.id`, `ON DELETE RESTRICT`, tāpēc darba devēju ar vakancēm dzēst nevar). Trešā tabula `saglabata_vakance` glabā saglabātās vakances. |
-| Trīs jautājumi, uz kuriem atbildēs Claude | 1) Kādas vakances ir Rīgā ar algu no 1500 EUR? 2) Kādas vakances piedāvā uzņēmums [X]? 3) Kuras vakances esmu saglabājis? |
-| MCP rīki: nosaukums un ko katrs atgriež | `meklet_vakanci` atgriež vakances pēc atslēgvārda, pilsētas, algas. `vakances_pec_darba_devēja` atgriež darba devēja datus un tā vakances. `saglabatas_vakances` atgriež saglabāto vakanču sarakstu. Visi tikai lasa; ja nekas nav atrasts, to pasaka. |
+| Tēma un kam lietotne palīdzēs | 7. Vakanču meklētājs. Palīdz darba meklētājiem ātri atrast atvērtās vakances pēc atslēgvārda, pilsētas un algas, apskatīt vienas vakances detaļas un saglabāt interesējošās. Dati: NVA vakanču atvērtie dati un darba devēju nosaukumi no Uzņēmumu reģistra un publisko personu saraksta (visi CC0, data.gov.lv). |
+| Divas tabulas un kā tās ir saistītas | `darba_devejs` (reg_nr, nosaukums) un `vakance` (nosaukums, kategorija, alga_no, alga_lidz, vieta, termiņš, `darba_devejs_reg_nr`). Saite viens pret daudziem: viens darba devējs ir daudzās vakancēs (`vakance.darba_devejs_reg_nr` → `darba_devejs.reg_nr`, `ON DELETE RESTRICT`, tāpēc darba devēju ar vakancēm dzēst nevar). Papildus `kategorija` (nozare) un `saglabata_vakance` (saglabātās vakances). |
+| Trīs jautājumi, uz kuriem atbildēs Claude | 1) Kādas vakances ir Rīgā ar algu no 1500 EUR? 2) Kādas vakances piedāvā Latvijas dzelzceļš? 3) Kuras vakances esmu saglabājis? |
+| MCP rīki: nosaukums un ko katrs atgriež | `meklet_vakanci` atgriež vakances pēc atslēgvārda, pilsētas, algas. `vakances_pec_darba_deveja` atgriež darba devēja (pēc nosaukuma vai reģ. nr.) vakances. `saglabatas_vakances` atgriež saglabāto vakanču sarakstu. Visi tikai lasa; ja nekas nav atrasts, to pasaka. |
 | Kur publicēšu lapu, datus un MCP serveri | Lapa un MCP serveris: viens Python (FastAPI) serviss uz Render. Dati: Render Postgres. Kods: GitHub. |
 | (brīva rinda) | Ierobežojums: bez pieteikšanās datus var mainīt jebkurš, kam ir lapas adrese. |
 
@@ -21,7 +21,7 @@ Gaidāmās atbildes jānolasa lapā, pirms jautā Claude. Faili: `docs/ekranuzne
 | Nr. | Jautājums Claude | Gaidāmā atbilde no lapas | Izsauktais rīks | Sakrīt (jā/nē) |
 |---|---|---|---|---|
 | 1 | Kādas vakances ir [pilsēta] ar algu no [summa] EUR? | [saraksts no lapas] | `meklet_vakanci` | [ ] |
-| 2 | Kādas vakances piedāvā [uzņēmums]? | [saraksts no lapas] | `vakances_pec_darba_devēja` | [ ] |
+| 2 | Kādas vakances piedāvā [uzņēmums]? | [saraksts no lapas] | `vakances_pec_darba_deveja` | [ ] |
 | 3 | Kuras vakances esmu saglabājis? | [saraksts no lapas] | `saglabatas_vakances` | [ ] |
 | 4 | Tas pats, kas 1. rindā, pēc datu maiņas lapā: | [atjaunota atbilde, piem. pievienota vai mainīta vakance] | `meklet_vakanci` | [ ] |
 | 5 | Kādas vakances ir [pilsēta, kuras datos nav]? | Claude pasaka, ka tas nav atrasts | `meklet_vakanci` | [ ] |

@@ -8,12 +8,16 @@ def _satur(kolonna, teksts):
 
 from sqlalchemy.orm import Session, joinedload
 
-from .models import Kategorija, Saglabata, Vakance
+from .models import DarbaDevejs, Kategorija, Saglabata, Vakance
 
 
 def meklet(db: Session, q: str = "", vieta: str = "", alga_no: float | None = None,
-           kategorija_id: int | None = None, limit: int = 50):
-    stmt = select(Vakance).options(joinedload(Vakance.kategorija), joinedload(Vakance.saglabata))
+           kategorija_id: int | None = None, limit: int = 50, darba_devejs: str = ""):
+    stmt = select(Vakance).options(joinedload(Vakance.kategorija), joinedload(Vakance.saglabata),
+                                   joinedload(Vakance.darba_devejs))
+    if darba_devejs:
+        stmt = stmt.where(Vakance.darba_devejs_reg_nr.in_(
+            select(DarbaDevejs.reg_nr).where(_satur(DarbaDevejs.nosaukums, darba_devejs))))
     if q:
         stmt = stmt.where(_satur(Vakance.nosaukums, q))
     if vieta:
@@ -33,14 +37,24 @@ def pec_kategorijas(db: Session, nosaukums: str, limit: int = 50):
     return db.scalars(stmt).unique().all()
 
 
-def pec_darba_deveja(db: Session, reg_nr: str, limit: int = 50):
-    stmt = (select(Vakance).options(joinedload(Vakance.kategorija))
-            .where(Vakance.darba_devejs_reg_nr == reg_nr).limit(limit))
-    return db.scalars(stmt).unique().all()
+def pec_darba_deveja(db: Session, teksts: str, limit: int = 50):
+    """Darba devēja vakances pēc nosaukuma daļas vai reģistrācijas numura."""
+    teksts = teksts.strip()
+    stmt = (select(Vakance).options(joinedload(Vakance.kategorija), joinedload(Vakance.darba_devejs))
+            .where(Vakance.darba_devejs_reg_nr.in_(
+                select(DarbaDevejs.reg_nr).where(
+                    or_(DarbaDevejs.reg_nr == teksts, _satur(DarbaDevejs.nosaukums, teksts))))))
+    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    return db.scalars(stmt.order_by(Vakance.id).limit(limit)).unique().all(), total
+
+
+def darba_deveji(db: Session):
+    return db.scalars(select(DarbaDevejs).order_by(DarbaDevejs.nosaukums)).all()
 
 
 def saglabatas(db: Session):
-    stmt = (select(Saglabata).options(joinedload(Saglabata.vakance).joinedload(Vakance.kategorija))
+    stmt = (select(Saglabata).options(joinedload(Saglabata.vakance).joinedload(Vakance.kategorija),
+                 joinedload(Saglabata.vakance).joinedload(Vakance.darba_devejs))
             .order_by(Saglabata.id))
     return db.scalars(stmt).unique().all()
 

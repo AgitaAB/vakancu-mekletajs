@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from . import queries
 from .db import SessionLocal, init_db
+from .migracija import sagatavot
 from .mcp_server import mcp
 from .models import Saglabata, Vakance
 from .validation import parbaudit_vakanci
@@ -29,6 +30,7 @@ templates = Jinja2Templates(directory=BAZE / "templates")
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    sagatavot(str(BAZE.parent / "data" / "darba_deveji.csv"))
     ieladet_ja_tuksa()
     async with mcp.session_manager.run():
         yield
@@ -44,22 +46,22 @@ def get_db():
 
 @app.get("/")
 def saraksts(request: Request, q: str = "", vieta: str = "", alga_no: str = "",
-             kategorija_id: str = "", db: Session = Depends(get_db)):
+             kategorija_id: str = "", darba_devejs: str = "", db: Session = Depends(get_db)):
     try:
         alga = float(alga_no.replace(",", ".")) if alga_no.strip() else None
     except ValueError:
         alga = None
     kat = int(kategorija_id) if kategorija_id.isdigit() else None
-    rows, total = queries.meklet(db, q, vieta, alga, kat, 100)
+    rows, total = queries.meklet(db, q, vieta, alga, kat, 100, darba_devejs)
     return templates.TemplateResponse(request, "saraksts.html", dict(
-        rows=rows, total=total, q=q, vieta=vieta, alga_no=alga_no, kategorija_id=kat,
+        rows=rows, total=total, q=q, vieta=vieta, darba_devejs=darba_devejs, alga_no=alga_no, kategorija_id=kat,
         kategorijas=queries.kategorijas(db)))
 
 
 @app.get("/vakance/jauna")
 def jauna_forma(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(request, "forma.html", dict(
-        v=None, f={}, kl=[], kategorijas=queries.kategorijas(db)))
+        v=None, f={}, kl=[], kategorijas=queries.kategorijas(db), deveji=queries.darba_deveji(db)))
 
 
 @app.post("/vakance/jauna")
@@ -69,10 +71,11 @@ def jauna_saglabat(request: Request, nosaukums: str = Form(""), kategorija_id: s
                    darba_devejs_reg_nr: str = Form(""), db: Session = Depends(get_db)):
     f = locals().copy()
     kats = queries.kategorijas(db)
-    dati, kl = parbaudit_vakanci(f, {k.id for k in kats})
+    deveji = queries.darba_deveji(db)
+    dati, kl = parbaudit_vakanci(f, {k.id for k in kats}, {d.reg_nr for d in deveji})
     if kl:
         return templates.TemplateResponse(request, "forma.html", dict(
-            v=None, f=f, kl=kl, kategorijas=kats), status_code=422)
+            v=None, f=f, kl=kl, kategorijas=kats, deveji=deveji), status_code=422)
     v = Vakance(nva_nr=f"LOK-{db.scalar(select(func.count(Vakance.id))) + 1}-{date.today():%y%m%d}",
                 atjaunots=date.today(), **dati)
     db.add(v)
@@ -97,8 +100,8 @@ def labot_forma(vid: int, request: Request, db: Session = Depends(get_db)):
         v=v, f=dict(nosaukums=v.nosaukums, kategorija_id=v.kategorija_id, alga_no=v.alga_no or "",
                     alga_lidz=v.alga_lidz or "", vieta=v.vieta, slodze=v.slodze,
                     pieteiksanas_termins=v.pieteiksanas_termins or "",
-                    darba_devejs_reg_nr=v.darba_devejs_reg_nr),
-        kl=[], kategorijas=queries.kategorijas(db)))
+                    darba_devejs_reg_nr=v.darba_devejs_reg_nr or ""),
+        kl=[], kategorijas=queries.kategorijas(db), deveji=queries.darba_deveji(db)))
 
 
 @app.post("/vakance/{vid}/labot")
@@ -111,10 +114,11 @@ def labot_saglabat(vid: int, request: Request, nosaukums: str = Form(""), katego
         raise HTTPException(404, "Vakance nav atrasta")
     f = {k: val for k, val in locals().items() if k not in ("vid", "request", "db", "v")}
     kats = queries.kategorijas(db)
-    dati, kl = parbaudit_vakanci(f, {k.id for k in kats})
+    deveji = queries.darba_deveji(db)
+    dati, kl = parbaudit_vakanci(f, {k.id for k in kats}, {d.reg_nr for d in deveji})
     if kl:
         return templates.TemplateResponse(request, "forma.html", dict(
-            v=v, f=f, kl=kl, kategorijas=kats), status_code=422)
+            v=v, f=f, kl=kl, kategorijas=kats, deveji=deveji), status_code=422)
     for k, val in dati.items():
         setattr(v, k, val)
     v.atjaunots = date.today()

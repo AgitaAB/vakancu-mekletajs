@@ -54,3 +54,20 @@ def test_mcp_nekas_nav_atrasts(c):
     r = c.post("/mcp/", headers=h, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                "params": {"name": "meklet_vakanci", "arguments": {"atslegvards": "zzzzzz"}}})
     assert "Nekas nav atrasts" in r.text
+
+
+def test_darba_devejs_nosaukums_lapa(c):
+    assert "Latvijas dzelzceļš" in c.get("/?darba_devejs=dzelzce").text
+
+
+def test_nederigs_darba_devejs_forma(c):
+    r = c.post("/vakance/jauna", data={"nosaukums": "Testētājs", "kategorija_id": "1",
+                                       "vieta": "Rīga", "darba_devejs_reg_nr": "123"})
+    assert r.status_code == 422 and "darba devēju no saraksta" in r.text
+
+
+def test_mcp_pec_darba_devēja_nosaukuma(c):
+    h = {"Accept": "application/json, text/event-stream"}
+    r = c.post("/mcp/", headers=h, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+               "params": {"name": "vakances_pec_darba_deveja", "arguments": {"darba_devejs": "dzelzceļš"}}})
+    assert "Latvijas dzelzceļš" in r.text

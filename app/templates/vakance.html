@@ -8,7 +8,7 @@
     <dt>Vieta</dt><dd>{{ v.vieta }}</dd>
     <dt>Alga (EUR)</dt><dd>{{ v.alga_no|int if v.alga_no else '—' }} – {{ v.alga_lidz|int if v.alga_lidz else '—' }}</dd>
     <dt>Slodze</dt><dd>{{ v.slodze or '—' }}</dd>
-    <dt>Darba devēja reģ. nr.</dt><dd>{{ v.darba_devejs_reg_nr or '—' }}</dd>
+    <dt>Darba devējs</dt><dd>{{ v.darba_devejs.nosaukums if v.darba_devejs else '—' }}{% if v.darba_devejs %} <span class="muted">(reģ. nr. {{ v.darba_devejs.reg_nr }})</span>{% endif %}</dd>
     <dt>Pieteikties līdz</dt><dd>{{ v.pieteiksanas_termins or '—' }}</dd>
     <dt>Atjaunots</dt><dd>{{ v.atjaunots or '—' }}</dd>
     {% if v.saite %}<dt>NVA lapa</dt><dd><a href="{{ v.saite }}" target="_blank" rel="noopener">Atvērt sludinājumu</a></dd>{% endif %}

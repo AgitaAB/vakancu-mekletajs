@@ -17,7 +17,10 @@
     <p><label>Slodze</label><input name="slodze" value="{{ f.get('slodze','') }}" placeholder="Viena vesela slodze"></p>
     <p><label>Pieteikties līdz (GGGG-MM-DD)</label><input name="pieteiksanas_termins" value="{{ f.get('pieteiksanas_termins','') }}" placeholder="2027-01-31"></p>
   </div>
-  <p><label>Darba devēja reģistrācijas nr.</label><input name="darba_devejs_reg_nr" value="{{ f.get('darba_devejs_reg_nr','') }}" maxlength="20"></p>
+  <p><label>Darba devējs</label>
+    <select name="darba_devejs_reg_nr"><option value="">— nav norādīts —</option>
+    {% for d in deveji %}<option value="{{ d.reg_nr }}" {{ 'selected' if f.get('darba_devejs_reg_nr')|string == d.reg_nr }}>{{ d.nosaukums }}</option>{% endfor %}
+    </select></p>
   <button type="submit">Saglabāt</button> <a class="btn sec" href="/">Atcelt</a>
 </form>
 {% endblock %}

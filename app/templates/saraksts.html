@@ -4,6 +4,7 @@
   <div><label>Atslēgvārds</label><input name="q" value="{{ q }}" placeholder="piem., skolotājs"></div>
   <div><label>Vieta</label><input name="vieta" value="{{ vieta }}" placeholder="piem., Rīga"></div>
   <div><label>Alga no (EUR)</label><input name="alga_no" value="{{ alga_no }}" inputmode="decimal"></div>
+  <div><label>Darba devējs</label><input name="darba_devejs" value="{{ darba_devejs }}" placeholder="nosaukuma daļa"></div>
   <div><label>Kategorija</label>
     <select name="kategorija_id"><option value="">Visas</option>
     {% for k in kategorijas %}<option value="{{ k.id }}" {{ 'selected' if k.id == kategorija_id }}>{{ k.nosaukums }}</option>{% endfor %}
@@ -15,6 +16,7 @@
 <div class="card">
   <h3><a href="/vakance/{{ v.id }}">{{ v.nosaukums }}</a>{% if v.saglabata %} ★{% endif %}</h3>
   <span class="tag">{{ v.kategorija.nosaukums }}</span>
+  <div>{{ v.darba_devejs.nosaukums if v.darba_devejs else '' }}</div>
   <div class="muted">{{ v.vieta }}{% if v.alga_no or v.alga_lidz %} · {{ v.alga_no|int if v.alga_no else '?' }}–{{ v.alga_lidz|int if v.alga_lidz else '?' }} EUR{% endif %}</div>
 </div>
 {% else %}

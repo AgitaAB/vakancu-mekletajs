@@ -18,15 +18,15 @@ def _rinda(v) -> str:
     if v.alga_no is not None or v.alga_lidz is not None:
         alga = f", alga {v.alga_no or '?'}–{v.alga_lidz or '?'} EUR"
     return (f"#{v.id} {v.nosaukums} | {v.kategorija.nosaukums} | {v.vieta}{alga} | "
-            f"darba devēja reģ. nr. {v.darba_devejs_reg_nr or '—'} | termiņš {v.pieteiksanas_termins or '—'}")
+            f"darba devējs: {v.darba_devejs.nosaukums if v.darba_devejs else '—'} | termiņš {v.pieteiksanas_termins or '—'}")
 
 
 @mcp.tool()
 def meklet_vakanci(atslegvards: str = "", vieta: str = "", alga_no: float | None = None,
-                   kategorija: str = "", limits: int = 10) -> str:
+                   kategorija: str = "", darba_devejs: str = "", limits: int = 10) -> str:
     """Meklē atvērtās vakances. Lieto, kad lietotājs jautā par darba piedāvājumiem pēc profesijas
     (atslēgvārds), pilsētas vai adreses (vieta), minimālās algas EUR (alga_no) vai nozares
-    (kategorija, piem. 'Izglītība'). Visi parametri nav obligāti. Tikai lasa datus."""
+    (kategorija, piem. 'Izglītība') vai darba devēja nosaukuma daļas (darba_devejs). Visi parametri nav obligāti. Tikai lasa datus."""
     limits = max(1, min(limits, 25))
     with SessionLocal() as db:
         kat_id = None
@@ -36,22 +36,22 @@ def meklet_vakanci(atslegvards: str = "", vieta: str = "", alga_no: float | None
                 return f"Kategorija '{kategorija}' nav atrasta. Pieejamās: " + "; ".join(
                     k.nosaukums for k in queries.kategorijas(db))
             kat_id = kat[0].id
-        rows, total = queries.meklet(db, atslegvards, vieta, alga_no, kat_id, limits)
+        rows, total = queries.meklet(db, atslegvards, vieta, alga_no, kat_id, limits, darba_devejs)
         if not rows:
             return "Nekas nav atrasts pēc norādītajiem kritērijiem."
         return f"Atrastas {total} vakances (rādu {len(rows)}):\n" + "\n".join(_rinda(v) for v in rows)
 
 
 @mcp.tool()
-def vakances_pec_darba_deveja(registracijas_numurs: str, limits: int = 10) -> str:
-    """Atrod visas vakances, ko publicējis konkrēts darba devējs pēc tā reģistrācijas numura
-    (NVA datos darba devējs ir identificēts tikai ar numuru). Lieto, kad jau zināms darba devējs,
-    piemēram, no iepriekšējās meklēšanas. Tikai lasa datus."""
+def vakances_pec_darba_deveja(darba_devejs: str, limits: int = 10) -> str:
+    """Atrod visas konkrēta darba devēja vakances. Norādi darba devēja nosaukumu vai tā daļu
+    (piem. 'Rīgas Stradiņa universitāte', 'slimnīca') vai reģistrācijas numuru. Lieto, kad lietotājs
+    jautā, kādas vakances piedāvā kāds uzņēmums vai iestāde. Tikai lasa datus."""
     with SessionLocal() as db:
-        rows = queries.pec_darba_deveja(db, registracijas_numurs.strip(), max(1, min(limits, 25)))
+        rows, total = queries.pec_darba_deveja(db, darba_devejs, max(1, min(limits, 25)))
         if not rows:
-            return f"Darba devējam ar reģ. nr. {registracijas_numurs} vakances nav atrastas."
-        return f"Darba devēja {registracijas_numurs} vakances ({len(rows)}):\n" + "\n".join(_rinda(v) for v in rows)
+            return f"Darba devējam '{darba_devejs}' vakances nav atrastas."
+        return f"Darba devēja '{darba_devejs}' vakances: atrastas {total} (rādu {len(rows)}):\n" + "\n".join(_rinda(v) for v in rows)
 
 
 @mcp.tool()

@@ -5,6 +5,7 @@
 <div class="card">
   <h3><a href="/vakance/{{ s.vakance.id }}">{{ s.vakance.nosaukums }}</a></h3>
   <span class="tag">{{ s.vakance.kategorija.nosaukums }}</span>
+  <div>{{ s.vakance.darba_devejs.nosaukums if s.vakance.darba_devejs else '' }}</div>
   <div class="muted">{{ s.vakance.vieta }}</div>
   {% if s.piezime %}<div>Piezīme: {{ s.piezime }}</div>{% endif %}
 </div>

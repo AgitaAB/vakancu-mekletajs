@@ -12,7 +12,7 @@ def _skaitlis(s):
         return None, "nav skaitlis"
 
 
-def parbaudit_vakanci(forma: dict, kategoriju_ids: set[int]):
+def parbaudit_vakanci(forma: dict, kategoriju_ids: set[int], deveju_nr: set[str]):
     kl = []
     nos = (forma.get("nosaukums") or "").strip()
     if len(nos) < 3:
@@ -51,8 +51,12 @@ def parbaudit_vakanci(forma: dict, kategoriju_ids: set[int]):
     if not vieta:
         kl.append("Norādi darba vietu (adresi vai pilsētu).")
 
+    devejs = (forma.get("darba_devejs_reg_nr") or "").strip()
+    if devejs and devejs not in deveju_nr:
+        kl.append("Izvēlies darba devēju no saraksta vai atstāj lauku tukšu.")
+
     dati = dict(nosaukums=nos, kategorija_id=kat, alga_no=alga_no, alga_lidz=alga_lidz,
                 pieteiksanas_termins=termins, vieta=vieta[:200],
                 slodze=(forma.get("slodze") or "").strip()[:60],
-                darba_devejs_reg_nr=(forma.get("darba_devejs_reg_nr") or "").strip()[:20])
+                darba_devejs_reg_nr=devejs or None)
     return dati, kl

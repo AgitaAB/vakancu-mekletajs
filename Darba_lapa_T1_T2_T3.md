@@ -16,15 +16,15 @@ Melnraksts. Vietas `[...]` jāaizpilda, kad būs zināmi dati, adreses un rezult
 
 ## T2. MCP servera pārbaude (V4)
 
-Gaidāmās atbildes jānolasa lapā, pirms jautā Claude. Faili: `docs/ekranuznemumi/1.png` līdz `5.png`.
+Gaidāmās atbildes nolasītas lapā, tad uzdots jautājums Claude. Ekrānuzņēmumi: `docs/ekranuznemumi/1.png` līdz `5.png`.
 
 | Nr. | Jautājums Claude | Gaidāmā atbilde no lapas | Izsauktais rīks | Sakrīt (jā/nē) |
 |---|---|---|---|---|
-| 1 | Kādas vakances ir [pilsēta] ar algu no [summa] EUR? | [saraksts no lapas] | `meklet_vakanci` | [ ] |
-| 2 | Kādas vakances piedāvā [uzņēmums]? | [saraksts no lapas] | `vakances_pec_darba_deveja` | [ ] |
-| 3 | Kuras vakances esmu saglabājis? | [saraksts no lapas] | `saglabatas_vakances` | [ ] |
-| 4 | Tas pats, kas 1. rindā, pēc datu maiņas lapā: | [atjaunota atbilde, piem. pievienota vai mainīta vakance] | `meklet_vakanci` | [ ] |
-| 5 | Kādas vakances ir [pilsēta, kuras datos nav]? | Claude pasaka, ka tas nav atrasts | `meklet_vakanci` | [ ] |
+| 1 | Kādas vakances ir Jūrmalā ar algu no 1000 EUR? | 40 vakances (lapā: vieta "Jūrmala", alga no 1000) | `meklet_vakanci` | jā |
+| 2 | Kādas vakances piedāvā Vaivari? | 1 vakance: Fizioterapeits, Asaru prospekts 61 k-1, Jūrmala, 1979 EUR (darba devējs Nacionālais rehabilitācijas centrs "Vaivari") | `vakances_pec_darba_deveja` | jā |
+| 3 | Kuras vakances esmu saglabājis? | 2 vakances: #355 Pirmsskolas izglītības skolotājs, #676 Pašvaldības policijas vecākais inspektors | `saglabatas_vakances` | jā |
+| 4 | Tas pats, kas 1. rindā, pēc datu maiņas lapā: Kādas vakances ir Jūrmalā ar algu no 1000 EUR? | 41 vakance (lapā pievienota jauna vakance Jūrmalā ar algu 3000) | `meklet_vakanci` | jā |
+| 5 | Kādas vakances ir Ķemeros? | Claude pasaka, ka tas nav atrasts | `meklet_vakanci` | jā |
 
 ## T3. Iesniegšanas lapa
 

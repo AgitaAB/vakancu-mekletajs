@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vakanču meklētājs: prezentācija</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#1f4e79;color:#1c2733}
+.slide{display:none;min-height:100vh;background:#fff;padding:5vh 7vw;flex-direction:column;justify-content:center}
+.slide.on{display:flex}
+h1{font-size:2.6rem;margin:0 0 .5rem;color:#1f4e79}h2{font-size:2rem;margin:0 0 1rem;color:#1f4e79}
+li{font-size:1.35rem;margin:.4rem 0}p{font-size:1.3rem}code{background:#eef2f6;padding:.1em .35em;border-radius:4px}
+table{border-collapse:collapse;font-size:1.1rem}td,th{border:1px solid #cfd6de;padding:.4rem .7rem;text-align:left}th{background:#eef2f6}
+pre{background:#eef2f6;padding:1rem;border-radius:8px;font-size:1rem;overflow:auto}
+img{max-width:100%;max-height:60vh;border:1px solid #cfd6de;border-radius:8px}
+nav{position:fixed;bottom:10px;right:14px;font-size:.9rem;color:#5b6b7b}
+@media print{.slide{display:flex!important;min-height:0;page-break-after:always}nav{display:none}}
+</style></head><body>
+
+<section class="slide on"><h1>Vakanču meklētājs</h1>
+<p>Tīmekļa lietotne un MCP serveris ar NVA atvērtajiem datiem</p>
+<p>Noslēguma darbs · Mākslīgā intelekta pamati · AgitaAB · 22.12.2026</p></section>
+
+<section class="slide"><h2>Problēma</h2><ul>
+<li>NVA vakanču dati ir publiski, bet CSV failā grūti meklēt un nav darba devēja nosaukuma.</li>
+<li>Darba meklētājam vajag ātri atrast vakances pēc vietas, algas un nozares un atzīmēt interesējošās.</li>
+<li>Vienus un tos pašus datus jāspēj izmantot gan cilvēkam lapā, gan Claude caur MCP.</li></ul></section>
+
+<section class="slide"><h2>Uzbūve</h2>
+<pre>Pārlūks ──HTTPS──▶ ┌─ Render (FastAPI) ─────────┐        ┌─ Neon Postgres ─┐
+Claude ──POST /mcp─▶ │ lapa  ·  MCP serveris      │──SQL──▶│ 4 tabulas       │
+                     │ kopīgs modulis queries.py  │        └─────────────────┘
+                     └────────────────────────────┘</pre>
+<ul><li>Viens serviss, viena datubāze, vieni dati.</li><li>Viss bezmaksas: GitHub, Render Free, Neon Free.</li></ul></section>
+
+<section class="slide"><h2>Dati</h2><ul>
+<li>NVA "Vakances" (data.gov.lv, CC0): 1093 vakances.</li>
+<li>Darba devēju nosaukumi no Uzņēmumu reģistra un publisko personu saraksta (CC0): 271 no 273.</li>
+<li>Dati ielādējas automātiski pirmajā startā un glabājas Postgres, tāpēc saglabājas pēc pārstartēšanas.</li>
+<li>Ierobežojums: daļai vakanču alga ir stundas likme.</li></ul></section>
+
+<section class="slide"><h2>Datubāzes tabulas</h2>
+<table><tr><th>Tabula</th><th>Saite</th></tr>
+<tr><td><code>darba_devejs</code> (reg_nr, nosaukums)</td><td>1 → N vakance, RESTRICT</td></tr>
+<tr><td><code>kategorija</code></td><td>1 → N vakance, RESTRICT</td></tr>
+<tr><td><code>vakance</code></td><td>kategorija, darba devējs</td></tr>
+<tr><td><code>saglabata_vakance</code></td><td>1 → 1 vakance, CASCADE</td></tr></table>
+<p>Serveris noraida nederīgu nosaukumu, negatīvu algu, "alga līdz" &lt; "alga no", nepareizu datumu un nezināmu darba devēju.</p></section>
+
+<section class="slide"><h2>MCP rīki (tikai lasa)</h2>
+<table><tr><th>Rīks</th><th>Kad lietot</th></tr>
+<tr><td><code>meklet_vakanci</code></td><td>Meklēšana pēc vietas, algas, atslēgvārda, nozares</td></tr>
+<tr><td><code>vakances_pec_darba_deveja</code></td><td>Konkrēta uzņēmuma vakances (nosaukums)</td></tr>
+<tr><td><code>saglabatas_vakances</code></td><td>Lietotāja saglabātās vakances</td></tr></table>
+<p>Kāpēc tikai lasa: publisks serveris bez pieteikšanās; rakstīšana ļautu jebkuram mainīt datus caur MI.</p></section>
+
+<section class="slide"><h2>Pārbaude ar Claude</h2>
+<p>Jautājums "Kādas vakances piedāvā Vaivari?" → rīks <code>vakances_pec_darba_deveja</code>, atbilde sakrīt ar lapu.</p>
+<img src="ekranuznemumi/2.png" alt="Claude izsauc rīku un atbild"></section>
+
+<section class="slide"><h2>Drošība</h2><ul>
+<li>Paroļu un atslēgu repozitorijā nav; datubāzes adrese tikai vides mainīgajā <code>DATABASE_URL</code>.</li>
+<li>Dati ir publiski atvērtie dati. Commit autors ir GitHub noreply adrese.</li>
+<li>Ierobežojums: nav pieteikšanās, datus var mainīt jebkurš ar lapas adresi.</li></ul></section>
+
+<section class="slide"><h2>Secinājumi</h2><ul>
+<li>Viena datu kārta, divi veidi: lapa cilvēkam, MCP Claude.</li>
+<li>MI rakstīja kodu; es izvēlējos risinājumu un pārbaudīju: testi, lapa, Claude atbildes.</li>
+<li>MI kļūdas (bibliotēkas versija, latviešu burti meklēšanā, MCP pārsūtīšana, trūkstošie nosaukumi) atklājās testos un pārbaudēs.</li>
+<li>Nākamais solis: pieteikšanās, automātiska NVA datu atjaunošana.</li></ul></section>
+
+<nav id="n"></nav>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+function show(k){i=Math.max(0,Math.min(s.length-1,k));s.forEach((e,j)=>e.classList.toggle('on',j===i));n.textContent=(i+1)+' / '+s.length}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1)});
+addEventListener('click',e=>show(e.clientX>innerWidth/2?i+1:i-1));show(0);
+</script></body></html>
